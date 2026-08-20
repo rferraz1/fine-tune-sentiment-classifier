@@ -1,7 +1,9 @@
-# Dataset pequeno e escrito a mao (nao vem de nenhum benchmark), review curtos de produto/servico em portugues.
-# label: 1 = positivo, 0 = negativo
+# Small, hand-written dataset (not from any benchmark), short Portuguese product/service reviews.
+# The reviews are kept in Portuguese on purpose: the point of the project is fine-tuning a
+# multilingual model on a real Portuguese-language classification task.
+# label: 1 = positive, 0 = negative
 
-TREINO = [
+TRAIN = [
     ("Produto excelente, superou minhas expectativas.", 1),
     ("Chegou rapido e funciona perfeitamente.", 1),
     ("Atendimento otimo, resolveram meu problema na hora.", 1),
@@ -28,7 +30,7 @@ TREINO = [
     ("Nunca mais compro dessa marca.", 0),
 ]
 
-TESTE = [
+TEST = [
     ("Fiquei muito feliz com o resultado.", 1),
     ("Recomendo de olhos fechados.", 1),
     ("Entrega no prazo e produto perfeito.", 1),

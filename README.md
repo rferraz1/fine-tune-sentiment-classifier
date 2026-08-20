@@ -1,47 +1,49 @@
+🇧🇷 [Leia em português](README.pt-BR.md)
+
 # fine-tune-sentiment-classifier
 
-Fine-tuning real de um modelo BERT multilingual pré-treinado (`distilbert-base-multilingual-cased`) pra classificar sentimento (positivo/negativo) em reviews curtos em português. Loop de treino escrito em PyTorch puro (sem `Trainer` da Hugging Face), pra deixar explícito cada passo: tokenizar → forward → loss → backward → atualizar pesos.
+Real fine-tuning of a pretrained multilingual BERT model (`distilbert-base-multilingual-cased`) to classify sentiment (positive/negative) in short Portuguese reviews. Training loop written in pure PyTorch (no Hugging Face `Trainer`), to make each step explicit: tokenize → forward → loss → backward → update weights.
 
-## Por que esse projeto existe
+## Why this project exists
 
-Diferente de usar um modelo pronto via API (como faço nos projetos de RAG e agentes), aqui o objetivo é ajustar os **pesos internos** de um modelo pré-treinado pro meu problema específico — o processo de fine-tuning em si, não só consumir um modelo já treinado.
+Unlike using an off-the-shelf model via API (as I do in the RAG and agent projects), the goal here is to adjust the **internal weights** of a pretrained model for my specific problem — the fine-tuning process itself, not just consuming an already-trained model.
 
 ## Dataset
 
-24 frases de treino e 6 de teste, escritas à mão (reviews curtos tipo "produto/atendimento"), balanceadas entre positivo e negativo. Pequeno de propósito — ver seção de limitações.
+24 training sentences and 6 test sentences, hand-written (short "product/service" reviews), balanced between positive and negative. Small on purpose — see the limitations section. The sentences are kept in Portuguese on purpose: this is specifically a Portuguese-language classifier.
 
-## Resultado real (última execução)
+## Real result (last run)
 
 ```
-Acurácia ANTES do fine-tuning (cabeça de classificação com pesos aleatórios): 50.00%
+Accuracy BEFORE fine-tuning (random-weight classification head): 50.00%
 
-Época 1/10 - loss médio: 0.7008
-Época 5/10 - loss médio: 0.0371
-Época 10/10 - loss médio: 0.0025
+Epoch 1/10 - avg loss: 0.7008
+Epoch 5/10 - avg loss: 0.0371
+Epoch 10/10 - avg loss: 0.0025
 
-Acurácia DEPOIS do fine-tuning: 66.67%
-Melhora: +16.7 pontos percentuais
+Accuracy AFTER fine-tuning: 66.67%
+Improvement: +16.7 percentage points
 
-Teste com frases novas (nunca vistas no treino):
-  'Serviço incrível, super recomendo.' -> positivo
-  'Uma decepção total, não funciona.' -> negativo
+Testing on new sentences (never seen during training):
+  'Serviço incrível, super recomendo.' -> positive
+  'Uma decepção total, não funciona.' -> negative
 ```
 
-## Aprendizado honesto (não só o resultado bonito)
+## Honest takeaway (not just the pretty result)
 
-Numa primeira rodada com menos épocas (4) e learning rate menor, a acurácia no teste **piorou** em vez de melhorar — o loss ainda estava caindo devagar e o modelo não tinha convergido. Aumentar pra 10 épocas resolveu, mas o loss indo a quase zero (0.0025) enquanto o conjunto de teste tem só 6 exemplos é sinal claro de **overfitting**: o modelo decorou o treino, não necessariamente generalizou. Com um dataset desse tamanho isso é esperado — o ponto do projeto era passar pelo processo real de fine-tuning, incluindo esse tipo de resultado imperfeito, e não simular um resultado perfeito artificialmente.
+In an earlier run with fewer epochs (4) and a smaller learning rate, test accuracy actually **got worse** instead of improving — loss was still dropping slowly and the model hadn't converged. Bumping it to 10 epochs fixed that, but loss going to near-zero (0.0025) while the test set has only 6 examples is a clear sign of **overfitting**: the model memorized the training set, not necessarily generalized. With a dataset this size that's expected — the point of the project was going through the real fine-tuning process, including this kind of imperfect result, rather than artificially simulating a perfect one.
 
-## Uso
+## Usage
 
 ```bash
 pip install torch transformers
-python3 treinar.py
+python3 train.py
 ```
 
-Roda em MPS (GPU do Apple Silicon) automaticamente se disponível, senão cai pra CPU.
+Runs on MPS (Apple Silicon GPU) automatically if available, otherwise falls back to CPU.
 
-## Limitações
+## Limitations
 
-- Dataset minúsculo (30 frases no total) — só serve pra demonstrar o pipeline de fine-tuning, não pra um classificador de produção. Um dataset real teria centenas/milhares de exemplos.
-- Sem validação cruzada nem early stopping — o modelo treina por um número fixo de épocas, o que favorece overfitting num dataset pequeno.
-- Pesos do modelo fine-tunado não são salvos neste repo (evitar subir binário grande pro git) — o script recria o treino do zero a cada execução.
+- Tiny dataset (30 sentences total) — only good for demonstrating the fine-tuning pipeline, not a production classifier. A real dataset would have hundreds/thousands of examples.
+- No cross-validation or early stopping — the model trains for a fixed number of epochs, which favors overfitting on a small dataset.
+- The fine-tuned model weights aren't saved in this repo (to avoid pushing a large binary to git) — the script recreates the training run from scratch every time.
